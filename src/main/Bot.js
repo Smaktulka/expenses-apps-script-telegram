@@ -1,0 +1,49 @@
+
+class Bot {
+  constructor(token, chatId) {
+    this.token = token
+    this.chatId = chatId
+    this.commandsHadler = new CommandsHandler(chatId)
+    this.callBackHandler = new CallBackHandler(chatId)
+  }
+
+  execute(request) { 
+    try {
+      let result;
+      if (State.value() === STATE.IDLE) {
+        result = this.commandsHadler.handle(request)
+      } else {
+        result = this.callBackHandler.handle(request)
+      }
+
+      return this.sendMessage(result)
+    } catch (e) {
+      throw Error(e.stack)
+    }
+  }
+
+  sendMessage(text) {
+    return this.sendRequest({
+      method: 'sendMessage',
+      chat_id: String(this.chatId),
+      text: text
+    })
+  }
+
+  sendRequest(payload) {
+    const options = {
+      'method' : 'post',
+      'contentType' : 'application/json',
+      'payload' : JSON.stringify(payload) 
+    }
+
+    const url = 'https://api.telegram.org/bot' + this.token + '/'
+    const response = UrlFetchApp.fetch(url, options)
+
+    if (response.getResponseCode() !== 200) {
+      throw Error(`I'm NOT fine ${JSON.stringify(response.getContentText())}`)
+    } 
+    
+    return response
+  }
+}

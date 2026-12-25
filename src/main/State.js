@@ -13,6 +13,6 @@ class State {
   }
 
   static value(chatId) {
-    return PropertiesService.getScriptProperties().setProperty(`${chatId}-state`)
+    return PropertiesService.getScriptProperties().getProperty(`${chatId}-state`)
   }
 }

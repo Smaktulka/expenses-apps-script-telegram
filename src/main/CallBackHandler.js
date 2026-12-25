@@ -1,19 +1,23 @@
 class CallBackHandler {
   constructor(chatId) {
     if (AppSecurity.isAuthorized(chatId)) {
-      throw Error("Unauthorized User")
-    } 
-
-    this.callBackHandlers = {
-      "ADD_EXPENSE": this.addExpense 
+      this.callBackHandlers = {
+        "ADD_EXPENSE": this.addExpense
+      }
+    } else {
+      this.defaultHandler = (text) => (text) 
     }
+    
 
     this.expenseSheet = new ExpenseSheet()
+    this.chatId = chatId
     this.userName = JSON.parse(PropertiesService.getScriptProperties().getProperty('users'))[chatId]
   }
 
+  // TODO move reset function here
+
   handle(text) {
-    const handler = this.callBackHandlers[State.value()]
+    const handler = this.callBackHandlers[State.value(this.chatId)] || this.defaultHandler
     return handler.call(this, text)
   }
 
@@ -24,20 +28,24 @@ class CallBackHandler {
 
     amount = Number(amount)
 
-    if (amount !== NaN && Number.isFinite(amount)) {
-      return "Amount is invalid. Please write amount in numeric format."
+    if (!this.isNumber(amount)) {
+      return `Amount -- ${amount} is invalid. Please write amount in numeric format.`
     }
 
-    category = Number(category)
     
-    if (category !== NaN && Number.isFinite(category)) {
-      const categoryCells = this.getCategories()
-      category = categoryCells[categoryId - 1];
+    if (this.isNumber(Number(category))) {
+      const categoryCells = this.expenseSheet.getCategories()
+      category = categoryCells[Number(category) - 1];
     }
-
 
     this.expenseSheet.addExpense(new Expense(TimeUtil.today(), category, this.userName, description, amount))
 
+    State.idle(this.chatId)
+
     return "Expense is succesfully added"
+  }
+
+  isNumber(num) {
+    return num !== NaN && Number.isFinite(num)
   }
 }

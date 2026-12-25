@@ -10,14 +10,15 @@ class Bot {
   execute(request) { 
     try {
       let result;
-      if (State.value() === STATE.IDLE) {
+      if (State.value(this.chatId) === STATE.IDLE) {
         result = this.commandsHadler.handle(request)
       } else {
         result = this.callBackHandler.handle(request)
       }
-
+      
       return this.sendMessage(result)
     } catch (e) {
+      State.idle(this.chatId)
       throw Error(e.stack)
     }
   }

@@ -25,7 +25,7 @@ class ExpenseSheet {
   }
 
   getCategories() {
-    const lastCategory = SheetUtil.findLastNotEmptyValueIndex(sheet, columnsLetters['category_list'], 2)
+    const lastCategory = SheetUtil.findLastNotEmptyValueIndex(this.sheet, columnsLetters['category_list'], 2)
     const rangeStart = `${columnsLetters['category_list']}2`
     const rangeEnd = `${columnsLetters['category_list']}${lastCategory}`
 
@@ -47,10 +47,10 @@ class ExpenseSheet {
       expense.amount                    // G
     ]
     
-    const lastEntry = SheetUtil.findLastNotEmptyValueIndex(sheet, columnsLetters['amount'], 1)
+    const lastEntry = SheetUtil.findLastNotEmptyValueIndex(this.sheet, columnsLetters['amount'], 1)
     const entryStart = `${columnsLetters['date']}${lastEntry + 1}`
     const entryEnd = `${columnsLetters['amount']}${lastEntry + 1}`
 
-    sheet.getRange(`${entryStart}:${entryEnd}`).setValues([row])
+    this.sheet.getRange(`${entryStart}:${entryEnd}`).setValues([row])
   }
 }

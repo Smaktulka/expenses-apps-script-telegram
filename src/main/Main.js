@@ -5,7 +5,7 @@ function doPost(e) {
       const chatId = contents.message.from.id; 
       
       const bot = new Bot(PropertiesService.getScriptProperties().getProperty('tg-bot-token'), chatId)
-      bot.handle(contents.message.text)
+      bot.execute(contents.message.text)
     } else {
       throw Error("Unavailable format")
     }

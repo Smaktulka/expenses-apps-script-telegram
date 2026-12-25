@@ -1,7 +1,6 @@
 const commandsInfo = {
   "/start": "Startup command with bot info",
   "/addExpense": "Used for updating expenses sheet",
-  "/reset": "Used to reset addExpense command (if you write addExpense to bot it will wait for input)",
   "/total": "Used to output total value of expenses"
 }
 
@@ -15,7 +14,6 @@ class CommandsHandler {
       this.commandsHandlers = {
         "/start": this.start,
         "/addExpense": this.addExpenseStart,
-        "/reset": this.reset,
         "/total": this.total
       }
     } else {
@@ -45,18 +43,12 @@ class CommandsHandler {
 
     State.addExpense(this.chatId)
 
-    return "Please write your expense in this format: <Amount in BYN> | <Category (id/or your option)> | <Description>\n" + 
+    return "Please write your expense in this format:\n<Amount in BYN> | <Category (id/or your option)> | <Description>\n" +
+            "To stop this command send /reset\n" + 
             `Category list:\n ${categories}`
   }
 
   total() {
     return `Total: ${this.expenseSheet.getTotal()}`
   }
-
-  reset() {
-    State.idle(this.chatId)
-
-    return "State is reset"
-  }
-
 }

@@ -4,10 +4,6 @@ class CallBackHandler {
       this.callBackHandlers = {
         "ADD_EXPENSE": this.addExpense
       }
-    } else {
-      this.defaultHandler = {
-        "/reset": this.reset,
-      }
     }
     
 
@@ -17,7 +13,12 @@ class CallBackHandler {
   }
 
   handle(text) {
-    const handler = this.callBackHandlers[State.value(this.chatId)] || this.defaultHandler
+    if (text === '/reset') {
+      return this.reset()
+    }
+
+    const handler = this.callBackHandlers[State.value(this.chatId)]
+
     return handler.call(this, text)
   }
 

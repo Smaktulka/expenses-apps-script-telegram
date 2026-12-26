@@ -16,7 +16,8 @@ class Bot {
   execute(request) { 
     try {
       let result;
-      if (State.value(this.chatId) === STATE.IDLE) {
+      const state = State.value(this.chatId) // TODO state exist only for authorized user
+      if (state === null || state === STATE.IDLE) {
         result = this.commandsHadler.handle(request)
       } else {
         result = this.callBackHandler.handle(request)

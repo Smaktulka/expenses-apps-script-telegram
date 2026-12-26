@@ -5,11 +5,15 @@ const STATE = {
 
 class State {
   static idle(chatId) {
-    PropertiesService.getScriptProperties().setProperty(`${chatId}-state`, STATE.IDLE)
+    if (this.value(chatId) != null) {
+      PropertiesService.getScriptProperties().setProperty(`${chatId}-state`, STATE.IDLE)
+    }
   }
 
   static addExpense(chatId) {
-    PropertiesService.getScriptProperties().setProperty(`${chatId}-state`, STATE.ADD_EXPENSE)
+    if (this.value(chatId) != null) { 
+      PropertiesService.getScriptProperties().setProperty(`${chatId}-state`, STATE.ADD_EXPENSE)
+    }
   }
 
   static value(chatId) {

@@ -22,13 +22,6 @@ class CallBackHandler {
     return handler.call(this, text)
   }
 
-  reset() {
-    State.idle(this.chatId)
-
-    return "State is reset"
-  }
-
-
   addExpense(rawExpense) {
     const parts = rawExpense.split('|').map(m => m.trim())
 

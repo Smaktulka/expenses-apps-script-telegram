@@ -1,3 +1,9 @@
+class HandlerResult {
+  constructor(text, replyMarkup) {
+    this.text = text
+    this.replyMarkup = replyMarkup
+  }
+}
 
 class Bot {
   constructor(token, chatId) {
@@ -10,7 +16,8 @@ class Bot {
   execute(request) { 
     try {
       let result;
-      if (State.value(this.chatId) === STATE.IDLE) {
+      const state = State.value(this.chatId) // TODO state exist only for authorized user
+      if (state === null || state === STATE.IDLE) {
         result = this.commandsHadler.handle(request)
       } else {
         result = this.callBackHandler.handle(request)
@@ -23,11 +30,12 @@ class Bot {
     }
   }
 
-  sendMessage(text) {
+  sendMessage(message) {
     return this.sendRequest({
       method: 'sendMessage',
       chat_id: String(this.chatId),
-      text: text
+      text: message.text,
+      reply_markup: message.replyMarkup
     })
   }
 

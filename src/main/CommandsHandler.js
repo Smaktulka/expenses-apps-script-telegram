@@ -1,32 +1,28 @@
-const commandsInfo = {
-  "/start": "Startup command with bot info",
-  "/addExpense": "Used for updating expenses sheet",
-  "/total": "Used to output total value of expenses"
-}
-
 class CommandsHandler {
   constructor(chatId) {
     this.expenseSheet = new ExpenseSheet()
     this.chatId = chatId
 
-    if (AppSecurity.isAuthorized(chatId)) {
+    if(AppSecurity.isAuthorized(chatId)) {
       this.commandsHandlers = {
         "/start": this.start,
-        "/addExpense": this.addExpenseStart,
-        "/total": this.total
-      }
+        "/reset": this.reset
+      }      
+
+      const inlineKeyboard = new InlineKeyboard()
+            .addRow(new KeywordButton("➕ Add expense", "add_expense"))
+            .addRow(new KeywordButton("📊 Total expenses", "total_expenses"))
+            .build()
+
+      this.replyMarkup = new ReplyMarkup(inlineKeyboard)
     } else {
       this.commandsHandlers = {
-        "/start": this.start
+        "/start": this.unauthorizedStart
       }
-    }
-
-    this.commandsInfoStr = ''
-    for (const key in this.commandsHandlers) {
-      this.commandsInfoStr += `${key}   ---   ${commandsInfo[key]}\n`
     }
   }
 
+  
   handle(command) {
     const handler = this.commandsHandlers[command];
 
@@ -37,22 +33,23 @@ class CommandsHandler {
     return handler.call(this)
   }
 
+  unauthorizedStart() {
+    return new HandlerResult(
+      `Welcome! Your chat id is ${this.chatId}.\n Contact admin to use this chat.\n`, 
+      ReplyMarkup.empty()
+    )
+  }
+
   start() {
-    return `Hi! Your chat id is ${this.chatId}. In order to use this chat send your chat id to the admin.\n` +  
-            `List of commands:\n${this.commandsInfoStr}`
+    return new HandlerResult(
+      `Hi! What would you like to do? To cancel action type /reset`,
+      this.replyMarkup
+    )
   }
 
-  addExpenseStart() {
-    const categories = this.expenseSheet.getCategories().map((c, i) => `${c} ${i + 1}`).join("\n")
+  reset() {
+    State.idle(this.chatId)
 
-    State.addExpense(this.chatId)
-
-    return "Please write your expense in this format:\n<Amount in BYN> | <Category (id/or your option)> | <Description>\n" +
-            "To stop this command send /reset\n" + 
-            `Category list:\n ${categories}`
-  }
-
-  total() {
-    return `Total: ${this.expenseSheet.getTotal()}`
+    return new HandlerResult("State is reset", ReplyMarkup.empty())
   }
 }

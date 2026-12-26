@@ -1,3 +1,9 @@
+class HandlerResult {
+  constructor(text, replyMarkup) {
+    this.text = text
+    this.replyMarkup = replyMarkup
+  }
+}
 
 class Bot {
   constructor(token, chatId) {
@@ -23,11 +29,12 @@ class Bot {
     }
   }
 
-  sendMessage(text) {
+  sendMessage(message) {
     return this.sendRequest({
       method: 'sendMessage',
       chat_id: String(this.chatId),
-      text: text
+      text: message.text,
+      reply_markup: message.replyMarkup
     })
   }
 

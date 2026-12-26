@@ -4,8 +4,6 @@ class CallBackHandler {
       this.callBackHandlers = {
         "ADD_EXPENSE": this.addExpense
       }
-    } else {
-      this.defaultHandler = (text) => (text) 
     }
     
 
@@ -14,12 +12,22 @@ class CallBackHandler {
     this.userName = JSON.parse(PropertiesService.getScriptProperties().getProperty('users'))[chatId]
   }
 
-  // TODO move reset function here
-
   handle(text) {
-    const handler = this.callBackHandlers[State.value(this.chatId)] || this.defaultHandler
+    if (text === '/reset') {
+      return this.reset()
+    }
+
+    const handler = this.callBackHandlers[State.value(this.chatId)]
+
     return handler.call(this, text)
   }
+
+  reset() {
+    State.idle(this.chatId)
+
+    return "State is reset"
+  }
+
 
   addExpense(rawExpense) {
     const parts = rawExpense.split('|').map(m => m.trim())

@@ -7,7 +7,6 @@ const commandsInfo = {
 class CommandsHandler {
   constructor(chatId) {
     this.expenseSheet = new ExpenseSheet()
-    this.defaultHandler = (message) => message 
     this.chatId = chatId
 
     if (AppSecurity.isAuthorized(chatId)) {
@@ -29,7 +28,12 @@ class CommandsHandler {
   }
 
   handle(command) {
-    const handler = this.commandsHandlers[command] || this.defaultHandler;
+    const handler = this.commandsHandlers[command];
+
+    if (handler === undefined || handler === null) {
+      return command
+    } 
+
     return handler.call(this)
   }
 
